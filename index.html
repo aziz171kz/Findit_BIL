@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Findit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#14213d;--mut:#5b6b85;--pri:#1b4f9c;--acc:#f5a623;--bd:#dbe3ef;--ok:#d9f5e1;--okb:#1e9e4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1624;--card:#18223a;--tx:#e8eefb;--mut:#9fb0cc;--pri:#6ea0ff;--bd:#2a3858;--ok:#143a24;--okb:#3fcf73}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+header{background:#1b4f9c;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:800;letter-spacing:.5px}.logo span{color:var(--acc)}
+header small{opacity:.85;flex:1;min-width:160px}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:9px 16px}
+.pri{background:var(--acc);color:#14213d;font-weight:700}.gh{background:rgba(255,255,255,.18);color:#fff}
+.lg{padding:6px 9px;font-size:13px}.lg.on{background:#fff;color:#1b4f9c;font-weight:700}
+.sec{background:var(--card);color:var(--tx);border:1px solid var(--bd)}.dng{background:#d64545;color:#fff}.ok{background:var(--okb);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:20px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.hero h1{margin:0;font-size:26px}.hero p{margin:4px 0 0;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:22px}
+.cat{background:var(--card);border:2px solid var(--bd);border-radius:14px;padding:16px 8px;text-align:center;color:var(--tx);position:relative}
+.cat:hover,.cat.on{border-color:var(--pri)}.cat .ic{font-size:36px;display:block}.cat b{display:block;margin-top:4px}
+.cat i{position:absolute;top:8px;right:10px;font-style:normal;background:var(--pri);color:#fff;border-radius:10px;font-size:12px;padding:0 7px}
+.cat .x{position:absolute;top:4px;left:6px;font-size:13px;color:#d64545}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:820px}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:middle}
+th{font-size:13px;color:var(--mut)}tr.found{background:var(--ok)}tr.found td:first-child{box-shadow:inset 4px 0 var(--okb)}
+td img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block}.ph{width:64px;height:64px;border-radius:8px;background:var(--bd);display:grid;place-items:center;font-size:26px}
+.tag{display:inline-block;background:var(--ok);color:var(--okb);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
+.act{display:flex;gap:6px;flex-wrap:wrap}.act button{padding:6px 10px;font-size:13px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.mod{position:fixed;inset:0;background:rgba(10,16,30,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}.mod.on{display:flex}
+.box{background:var(--card);border-radius:14px;padding:20px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.box h2{margin:0 0 12px}label{display:block;margin:10px 0 3px;font-size:13px;color:var(--mut)}
+input,select,textarea{width:100%;font:inherit;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}.sg{border-top:1px solid var(--bd);padding:8px 0}.sg img{max-width:160px;border-radius:8px;display:block;margin-top:4px}
+.note{font-size:12px;color:var(--mut)}.badge{background:var(--acc);color:#14213d;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
+</style></head><body>
+<header><div class="logo">Find<span>it</span></div><small data-i="sub"></small>
+<span id="langs" style="display:flex;gap:4px"><button class="gh lg" data-l="kk">🇰🇿 ҚАЗ</button><button class="gh lg" data-l="ru">🇷🇺 РУС</button><button class="gh lg" data-l="en">🇬🇧 ENG</button><button class="gh lg" data-l="tr">🇹🇷 TÜR</button></span>
+<span id="adm" class="badge" hidden data-i="adm"></span><button class="gh" id="inbox" hidden>🔔 <span data-i="inbox"></span> <span class="badge" id="nc">0</span></button><button class="gh" id="users" hidden>👥 <span data-i="users"></span></button><button class="gh" id="login"></button></header>
+<main>
+<div class="hero"><div><h1 data-i="h1"></h1><p data-i="h1p"></p></div>
+<button class="pri" id="new" data-i="new"></button></div>
+<div class="grid" id="cats"></div>
+<h2 id="ttl" style="margin:0 0 10px"></h2>
+<div class="wrap"><table><thead><tr><th data-i="th1"></th><th data-i="th2"></th><th data-i="th3"></th><th data-i="th4"></th><th data-i="th5"></th><th data-i="th6"></th><th data-i="th7"></th><th></th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="emp" hidden data-i="empty"></div></div>
+<p class="note" id="mode"></p>
+</main>
+
+<div class="mod" id="m-new"><div class="box"><h2 data-i="f_title"></h2>
+<label data-i="f_cat"></label><select id="n-cat"></select>
+<label data-i="f_name"></label><input id="n-name" data-p="f_namep">
+<label data-i="f_desc"></label><textarea id="n-desc" rows="3" data-p="f_descp"></textarea>
+<label data-i="f_date"></label><input type="date" id="n-date">
+<label data-i="f_cls"></label><input id="n-cls" data-p="f_clsp">
+<label data-i="f_who"></label><input id="n-who">
+<label data-i="f_tel"></label><input id="n-tel" type="tel" placeholder="+7 ...">
+<label data-i="f_photo"></label><input type="file" id="n-ph" accept="image/*">
+<div class="row"><button class="sec" data-close data-i="cancel"></button><button class="pri" id="n-ok" data-i="publish"></button></div></div></div>
+
+<div class="mod" id="m-det"><div class="box"><h2 id="d-t"></h2><div id="d-b"></div>
+<h3 data-i="d_where"></h3><textarea id="s-txt" rows="2" data-p="d_txtp"></textarea>
+<label data-i="d_who"></label><input id="s-who"><label data-i="d_tel"></label><input id="s-tel" type="tel">
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s-fnd" style="width:auto"><span data-i="d_fnd"></span></label>
+<label data-i="d_photo"></label><input type="file" id="s-ph" accept="image/*">
+<div class="row"><button class="sec" data-close data-i="close"></button><button class="pri" id="s-ok" data-i="add"></button></div></div></div>
+
+<div class="mod" id="m-log"><div class="box"><h2 data-i="log_t"></h2>
+<label data-i="log_lg"></label><input id="l-lg"><label data-i="log_pw"></label><input type="password" id="l-pw"><p class="note" data-i="log_note"></p>
+<div class="row"><button class="sec" data-close data-i="cancel"></button><button class="pri" id="l-ok" data-i="login"></button></div></div></div>
+
+<div class="mod" id="m-in"><div class="box"><h2 data-i="in_t"></h2><div id="in-b"></div><div class="row"><button class="sec" data-close data-i="close"></button></div></div></div>
+<div class="mod" id="m-us"><div class="box"><h2 data-i="us_t"></h2><div id="us-b"></div><label data-i="us_new"></label><input id="u-l"><label data-i="us_pw"></label><input id="u-p" type="password"><div class="row"><button class="pri" id="u-add" data-i="us_add"></button></div><div class="row"><button class="sec" data-close data-i="close"></button></div></div></div>
+<div class="mod" id="m-cat"><div class="box"><h2 data-i="cat_t"></h2>
+<label data-i="cat_name"></label><input id="c-name"><label data-i="cat_ic"></label><input id="c-ic" value="📦">
+<div class="row"><button class="sec" data-close data-i="cancel"></button><button class="pri" id="c-ok" data-i="add"></button></div></div></div>
+<div class="mod" id="m-dlg" style="z-index:60"><div class="box" style="max-width:380px"><p id="dg-m"></p><input id="dg-i" hidden><div class="row"><button class="sec" id="dg-c" data-i="cancel"></button><button class="pri" id="dg-ok">OK</button></div></div></div>
+
+<script>
+const $=s=>document.querySelector(s),DAY=864e5;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---- переводы ---- */
+const T={
+ru:{sub:'Бюро находок школы · bil.edu.kz',login:'Войти',logout:'Выйти',adm:'Администратор',inbox:'Сообщения',users:'Администраторы',h1:'Потеряли или нашли вещь?',h1p:'Выберите раздел, чтобы посмотреть объявления, или создайте своё.',new:'＋ Новое объявление',all:'Все',ttl_all:'Все объявления',th1:'Фото',th2:'Вещь',th3:'Потеряно',th4:'Класс',th5:'Имя и телефон',th6:'Создано',th7:'Статус',open:'Открыть',searching:'Ищется',found:'✔ Найдено',msgs:'Сообщений',empty:'Объявлений пока нет',mode:'Режим без общего хранилища: объявления видны только на этом устройстве.',f_title:'Новое объявление',f_cat:'Раздел',f_name:'Название вещи',f_namep:'Например: чёрная куртка',f_desc:'Описание',f_descp:'Цвет, приметы, где потеряно',f_date:'Когда потеряно',f_cls:'Класс ученика',f_clsp:'Например: 8А',f_who:'Ваше имя',f_tel:'Контактный телефон',f_photo:'Фото',cancel:'Отмена',publish:'Опубликовать',d_where:'Где видел эту вещь?',d_txtp:'Опишите, где и когда видели',d_who:'Ваше имя',d_tel:'Телефон',d_fnd:'Вещь нашёл я, она у меня',d_photo:'Фото (необязательно)',close:'Закрыть',add:'Добавить',d_lost:'Потеряно',d_cls:'Класс',d_seen:'Нашёл: ',log_t:'Вход для администратора',log_lg:'Логин',log_pw:'Пароль',log_note:'Первый вход: admin / admin2026. Сразу смените пароль в разделе «Администраторы».',us_t:'Администраторы',us_new:'Новый логин',us_pw:'Пароль',us_add:'Добавить администратора',us_cp:'Сменить пароль',us_del:'Удалить',in_t:'Сообщения о находках',in_none:'Сообщений нет',in_done:'Обработано',in_found:'✔ Найдено',in_read:'Прочитано',cat_t:'Новый раздел',cat_name:'Название',cat_ic:'Иконка (эмодзи)',addcat:'Добавить раздел',err_new:'Укажите название вещи, своё имя и телефон',err_sd:'Опишите, где видели вещь, и укажите имя и телефон',err_login:'Неверный логин или пароль',err_ue:'Такой логин уже есть',err_last:'Нельзя удалить последнего администратора',err_lp:'Укажите логин и пароль',ok_sent:'Спасибо! Сообщение отправлено администратору',ok_pw:'Пароль изменён',q_delcat:'Удалить раздел?',q_delad:'Удалить объявление?',q_deluser:'Удалить администратора?',q_newpw:'Новый пароль для ',c_things:'Вещи',c_shoes:'Обувь',c_books:'Книги',c_sport:'Спортивный инвентарь',c_gadgets:'Гаджеты',c_other:'Прочее'},
+kk:{sub:'Мектептің жоғалған заттар бюросы · bil.edu.kz',login:'Кіру',logout:'Шығу',adm:'Әкімші',inbox:'Хабарламалар',users:'Әкімшілер',h1:'Затыңызды жоғалттыңыз ба немесе таптыңыз ба?',h1p:'Бөлімді таңдап, хабарландыруларды қараңыз немесе өзіңіздікін жасаңыз.',new:'＋ Жаңа хабарландыру',all:'Барлығы',ttl_all:'Барлық хабарландырулар',th1:'Фото',th2:'Зат',th3:'Жоғалған күні',th4:'Сынып',th5:'Аты-жөні және телефон',th6:'Жасалған',th7:'Күйі',open:'Ашу',searching:'Ізделуде',found:'✔ Табылды',msgs:'Хабарлама',empty:'Хабарландырулар әзірге жоқ',mode:'Ортақ сақтау қолжетімсіз: хабарландырулар тек осы құрылғыда көрінеді.',f_title:'Жаңа хабарландыру',f_cat:'Бөлім',f_name:'Заттың атауы',f_namep:'Мысалы: қара күртке',f_desc:'Сипаттама',f_descp:'Түсі, белгілері, қайда жоғалған',f_date:'Қашан жоғалды',f_cls:'Оқушының сыныбы',f_clsp:'Мысалы: 8А',f_who:'Сіздің атыңыз',f_tel:'Байланыс телефоны',f_photo:'Фото',cancel:'Болдырмау',publish:'Жариялау',d_where:'Бұл затты қайдан көрдіңіз?',d_txtp:'Қайда және қашан көргеніңізді сипаттаңыз',d_who:'Сіздің атыңыз',d_tel:'Телефон',d_fnd:'Затты мен таптым, ол менде',d_photo:'Фото (міндетті емес)',close:'Жабу',add:'Қосу',d_lost:'Жоғалды',d_cls:'Сынып',d_seen:'Тапты: ',log_t:'Әкімшіге кіру',log_lg:'Логин',log_pw:'Құпиясөз',log_note:'Бірінші кіру: admin / admin2026. Құпиясөзді бірден «Әкімшілер» бөлімінде өзгертіңіз.',us_t:'Әкімшілер',us_new:'Жаңа логин',us_pw:'Құпиясөз',us_add:'Әкімші қосу',us_cp:'Құпиясөзді өзгерту',us_del:'Жою',in_t:'Табылған заттар туралы хабарламалар',in_none:'Хабарламалар жоқ',in_done:'Өңделді',in_found:'✔ Табылды',in_read:'Оқылды',cat_t:'Жаңа бөлім',cat_name:'Атауы',cat_ic:'Белгіше (эмодзи)',addcat:'Бөлім қосу',err_new:'Заттың атауын, өз атыңызды және телефонды көрсетіңіз',err_sd:'Затты қайдан көргеніңізді сипаттап, аты мен телефонды көрсетіңіз',err_login:'Логин немесе құпиясөз қате',err_ue:'Мұндай логин бар',err_last:'Соңғы әкімшіні жоюға болмайды',err_lp:'Логин мен құпиясөзді көрсетіңіз',ok_sent:'Рахмет! Хабарлама әкімшіге жіберілді',ok_pw:'Құпиясөз өзгертілді',q_delcat:'Бөлімді жою керек пе?',q_delad:'Хабарландыруды жою керек пе?',q_deluser:'Әкімшіні жою керек пе?',q_newpw:'Жаңа құпиясөз: ',c_things:'Заттар',c_shoes:'Аяқ киім',c_books:'Кітаптар',c_sport:'Спорт құралдары',c_gadgets:'Гаджеттер',c_other:'Басқа'},
+en:{sub:'School lost & found · bil.edu.kz',login:'Log in',logout:'Log out',adm:'Administrator',inbox:'Messages',users:'Administrators',h1:'Lost or found something?',h1p:'Pick a section to browse listings, or create your own.',new:'＋ New listing',all:'All',ttl_all:'All listings',th1:'Photo',th2:'Item',th3:'Lost on',th4:'Class',th5:'Name and phone',th6:'Created',th7:'Status',open:'Open',searching:'Searching',found:'✔ Found',msgs:'Messages',empty:'No listings yet',mode:'Shared storage unavailable: listings are visible only on this device.',f_title:'New listing',f_cat:'Section',f_name:'Item name',f_namep:'E.g. black jacket',f_desc:'Description',f_descp:'Color, marks, where it was lost',f_date:'Date lost',f_cls:"Student's class",f_clsp:'E.g. 8A',f_who:'Your name',f_tel:'Contact phone',f_photo:'Photo',cancel:'Cancel',publish:'Publish',d_where:'Where did you see this item?',d_txtp:'Describe where and when you saw it',d_who:'Your name',d_tel:'Phone',d_fnd:'I found it, I have it',d_photo:'Photo (optional)',close:'Close',add:'Add',d_lost:'Lost',d_cls:'Class',d_seen:'Found: ',log_t:'Administrator login',log_lg:'Login',log_pw:'Password',log_note:'First login: admin / admin2026. Change the password right away in "Administrators".',us_t:'Administrators',us_new:'New login',us_pw:'Password',us_add:'Add administrator',us_cp:'Change password',us_del:'Delete',in_t:'Found-item messages',in_none:'No messages',in_done:'Handled',in_found:'✔ Found',in_read:'Mark read',cat_t:'New section',cat_name:'Name',cat_ic:'Icon (emoji)',addcat:'Add section',err_new:'Enter the item name, your name and phone',err_sd:'Describe where you saw the item and enter your name and phone',err_login:'Wrong login or password',err_ue:'This login already exists',err_last:'The last administrator cannot be deleted',err_lp:'Enter login and password',ok_sent:'Thank you! Your message was sent to the administrator',ok_pw:'Password changed',q_delcat:'Delete this section?',q_delad:'Delete this listing?',q_deluser:'Delete this administrator?',q_newpw:'New password for ',c_things:'Clothes',c_shoes:'Shoes',c_books:'Books',c_sport:'Sports gear',c_gadgets:'Gadgets',c_other:'Other'},
+tr:{sub:'Okul kayıp eşya bürosu · bil.edu.kz',login:'Giriş',logout:'Çıkış',adm:'Yönetici',inbox:'Mesajlar',users:'Yöneticiler',h1:'Eşyanızı mı kaybettiniz ya da buldunuz?',h1p:'Bölümü seçip ilanlara bakın veya kendi ilanınızı oluşturun.',new:'＋ Yeni ilan',all:'Tümü',ttl_all:'Tüm ilanlar',th1:'Fotoğraf',th2:'Eşya',th3:'Kaybolma tarihi',th4:'Sınıf',th5:'Ad ve telefon',th6:'Oluşturuldu',th7:'Durum',open:'Aç',searching:'Aranıyor',found:'✔ Bulundu',msgs:'Mesaj',empty:'Henüz ilan yok',mode:'Ortak depolama kullanılamıyor: ilanlar yalnızca bu cihazda görünür.',f_title:'Yeni ilan',f_cat:'Bölüm',f_name:'Eşyanın adı',f_namep:'Örneğin: siyah mont',f_desc:'Açıklama',f_descp:'Renk, ayırt edici özellikler, nerede kayboldu',f_date:'Ne zaman kayboldu',f_cls:'Öğrencinin sınıfı',f_clsp:'Örneğin: 8A',f_who:'Adınız',f_tel:'İletişim telefonu',f_photo:'Fotoğraf',cancel:'İptal',publish:'Yayınla',d_where:'Bu eşyayı nerede gördünüz?',d_txtp:'Nerede ve ne zaman gördüğünüzü yazın',d_who:'Adınız',d_tel:'Telefon',d_fnd:'Eşyayı ben buldum, bende',d_photo:'Fotoğraf (isteğe bağlı)',close:'Kapat',add:'Ekle',d_lost:'Kaybolma',d_cls:'Sınıf',d_seen:'Bulan: ',log_t:'Yönetici girişi',log_lg:'Kullanıcı adı',log_pw:'Şifre',log_note:'İlk giriş: admin / admin2026. Şifreyi hemen «Yöneticiler» bölümünden değiştirin.',us_t:'Yöneticiler',us_new:'Yeni kullanıcı adı',us_pw:'Şifre',us_add:'Yönetici ekle',us_cp:'Şifreyi değiştir',us_del:'Sil',in_t:'Bulunan eşya mesajları',in_none:'Mesaj yok',in_done:'İşlendi',in_found:'✔ Bulundu',in_read:'Okundu',cat_t:'Yeni bölüm',cat_name:'Ad',cat_ic:'Simge (emoji)',addcat:'Bölüm ekle',err_new:'Eşya adını, kendi adınızı ve telefonu girin',err_sd:'Eşyayı nerede gördüğünüzü yazın, ad ve telefon girin',err_login:'Kullanıcı adı veya şifre hatalı',err_ue:'Bu kullanıcı adı zaten var',err_last:'Son yönetici silinemez',err_lp:'Kullanıcı adı ve şifre girin',ok_sent:'Teşekkürler! Mesaj yöneticiye gönderildi',ok_pw:'Şifre değiştirildi',q_delcat:'Bölüm silinsin mi?',q_delad:'İlan silinsin mi?',q_deluser:'Yönetici silinsin mi?',q_newpw:'Yeni şifre: ',c_things:'Eşyalar',c_shoes:'Ayakkabı',c_books:'Kitaplar',c_sport:'Spor malzemeleri',c_gadgets:"Gadget'lar",c_other:'Diğer'}};
+const LOC={ru:'ru-RU',kk:'kk-KZ',en:'en-GB',tr:'tr-TR'};
+let lang='ru';
+const t=k=>(T[lang]&&T[lang][k])||T.ru[k]||k;
+const cname=c=>T.ru['c_'+c.id]?t('c_'+c.id):c.name;
+const DEF=[{id:'things',ic:'🧥'},{id:'shoes',ic:'👟'},{id:'books',ic:'📚'},{id:'sport',ic:'⚽'},{id:'gadgets',ic:'📱'},{id:'other',ic:'🎒'}];
+let ads=[],cats=DEF,cur='all',admin=false,openId=null,db=null,users=null,notes=[],dres=null;
+/* ---- хранилище ---- */
+const L={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+async function save(a){if(db)await db.collection('ads').doc(a.id).set(a);else{const i=ads.findIndex(x=>x.id==a.id);i<0?ads.push(a):ads[i]=a;L.set('ads',ads);render()}}
+async function del(id){if(db)await db.collection('ads').doc(id).delete();else{ads=ads.filter(x=>x.id!=id);L.set('ads',ads);render()}}
+async function saveCats(){if(db)await db.collection('meta').doc('cats').set({list:cats});else L.set('cats',cats);render()}
+const H=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('findit:'+s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function getUsers(){return api('GET','users')}
+async function saveNote(n){if(db)await db.collection('notes').doc(n.id).set(n);else{const i=notes.findIndex(x=>x.id==n.id);i<0?notes.push(n):notes[i]=n;L.set('notes',notes);render()}}
+async function delNote(id){if(db)await db.collection('notes').doc(id).delete();else{notes=notes.filter(x=>x.id!=id);L.set('notes',notes);render()}}
+/* ---- связь с сервером (REST), опрос раз в 5 секунд ---- */
+const K=[];
+async function api(m,p,b){const r=await fetch('/api/'+p,{method:m,headers:{'Content-Type':'application/json','X-Token':sessionStorage.getItem('tk')||''},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(r.status);return r.json()}
+function poll(f,cb,er){let last;const run=()=>f().then(d=>{const j=JSON.stringify(d);if(j!==last){last=j;cb(d)}}).catch(e=>er&&er(e));K.push(run);run();setInterval(run,5000)}
+const kick=x=>x.then(v=>{K.forEach(f=>f());return v});
+function makeDb(){return{collection:c=>({
+ doc:id=>({set:d=>kick(api('PUT',`c/${c}/${id}`,d)),delete:()=>kick(api('DELETE',`c/${c}/${id}`)),onSnapshot:(cb,er)=>poll(()=>api('GET',`c/${c}/${id}`),d=>cb({data:()=>d}),er)}),
+ onSnapshot:(cb,er)=>poll(()=>api('GET',`c/${c}`),l=>cb({docs:l.map(x=>({id:x.id,data:()=>x}))}),er)})}}
+async function init(){
+ lang=L.get('lang','ru');if(!T[lang])lang='ru';applyLang();
+ db=makeDb();sessionStorage.removeItem('tk');
+ if(db){
+  db.collection('ads').onSnapshot(s=>{ads=s.docs.map(d=>({...d.data(),id:d.id}));render();clean()},()=>{});
+  db.collection('meta').doc('cats').onSnapshot(d=>{const v=d.data&&d.data();cats=v&&v.list&&v.list.length?v.list:DEF;render()},()=>{});
+  db.collection('notes').onSnapshot(s=>{notes=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{});
+ }else{ads=L.get('ads',[]);cats=L.get('cats',DEF);users=L.get('users',null);notes=L.get('notes',[]);render();clean()}
+ applyLang();
+}
+function clean(){}
+setInterval(clean,60000);
+/* ---- язык ---- */
+function applyLang(){
+ document.documentElement.lang=lang;document.title='Findit — '+t('sub').split(' · ')[0];
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));
+ document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l==lang));
+ $('#mode').textContent=db?'':t('mode');
+ render();usersR&&document.querySelector('#m-us.on')&&usersR();
+}
+/* ---- отображение ---- */
+const fmt=x=>new Date(x).toLocaleString(LOC[lang],{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const vis=()=>ads.filter(a=>!(a.foundAt&&Date.now()-a.foundAt>DAY)).sort((a,b)=>b.createdAt-a.createdAt);
+function render(){
+ $('#adm').hidden=$('#inbox').hidden=$('#users').hidden=!admin;$('#nc').textContent=notes.filter(n=>!n.done).length;$('#login').textContent=admin?t('logout'):t('login');
+ if($('#m-in').classList.contains('on'))inboxR();
+ const v=vis(),cn=id=>v.filter(a=>a.cat==id).length;
+ $('#cats').innerHTML=`<button class="cat ${cur=='all'?'on':''}" data-c="all"><span class="ic">🔎</span><b>${t('all')}</b><i>${v.length}</i></button>`+
+  cats.map(c=>`<button class="cat ${cur==c.id?'on':''}" data-c="${esc(c.id)}"><span class="ic">${esc(c.ic)}</span><b>${esc(cname(c))}</b><i>${cn(c.id)}</i>${admin?`<span class="x" data-dc="${esc(c.id)}">✕</span>`:''}</button>`).join('')+
+  (admin?`<button class="cat" id="addcat"><span class="ic">➕</span><b>${t('addcat')}</b></button>`:'');
+ const list=cur=='all'?v:v.filter(a=>a.cat==cur),c=cats.find(c=>c.id==cur);
+ $('#ttl').textContent=c?cname(c):t('ttl_all');
+ $('#emp').hidden=list.length>0;
+ $('#rows').innerHTML=list.map(a=>`<tr class="${a.foundAt?'found':''}"><td>${a.photo?`<img src="${a.photo}" alt="">`:'<div class="ph">📦</div>'}</td>
+ <td><b>${esc(a.name)}</b><br><span class="note">${esc(a.desc)}</span></td><td>${a.lost?new Date(a.lost).toLocaleDateString(LOC[lang]):'—'}</td><td>${esc(a.cls)}</td><td>${esc(a.who)}<br><span class="note">${esc(a.phone)}</span></td><td>${fmt(a.createdAt)}</td>
+ <td>${a.foundAt?`<span class="tag">${t('found')}</span>`:t('searching')}${(a.sg||[]).length?`<br><span class="note">${t('msgs')}: ${a.sg.length}</span>`:''}</td>
+ <td class="act"><button class="sec" data-o="${a.id}">${t('open')}</button>${admin?`<button class="ok" data-f="${a.id}">${a.foundAt?'↩':'✔'}</button><button class="dng" data-x="${a.id}">🗑</button>`:''}</td></tr>`).join('');
+ if(openId)detail();
+}
+function detail(){const a=ads.find(x=>x.id==openId);if(!a){openId=null;$('#m-det').classList.remove('on');return}
+ $('#d-t').textContent=a.name;
+ $('#d-b').innerHTML=(a.photo?`<img src="${a.photo}" style="max-width:100%;border-radius:10px">`:'')+`<p>${esc(a.desc)}</p><p class="note">${t('d_lost')}: ${a.lost||'—'} · ${t('d_cls')}: ${esc(a.cls)} · ${a.foundAt?t('found'):t('searching')}</p>`+
+  (a.sg||[]).map(s=>`<div class="sg">${s.fnd?'🟢 '+t('d_seen'):''}${esc(s.txt)}<div class="note">${fmt(s.at)}</div>${s.photo?`<img src="${s.photo}" alt="">`:''}</div>`).join('')}
+function inboxR(){$('#in-b').innerHTML=notes.slice().sort((a,b)=>b.at-a.at).map(n=>`<div class="sg"><b>${n.fnd?'🟢 ':''}${esc(n.adName)}</b> <span class="note">${fmt(n.at)}</span><div>${esc(n.txt)}</div><div class="note">👤 ${esc(n.who)} · 📞 ${esc(n.phone)}</div>${n.photo?`<img src="${n.photo}" alt="">`:''}<div class="act" style="margin-top:6px">${n.done?`<span class="tag">${t('in_done')}</span>`:`<button class="ok" data-nf="${n.id}">${t('in_found')}</button><button class="sec" data-nd="${n.id}">${t('in_read')}</button>`}<button class="dng" data-nx="${n.id}">🗑</button></div></div>`).join('')||`<p class="note">${t('in_none')}</p>`}
+function usersR(){getUsers().then(l=>{$('#us-b').innerHTML=l.map(u=>`<div class="sg"><b>${esc(u.login)}</b><div class="act" style="margin-top:6px"><button class="sec" data-up="${esc(u.id)}">${t('us_cp')}</button><button class="dng" data-ud="${esc(u.id)}">${t('us_del')}</button></div></div>`).join('')})}
+function shrink(f){return new Promise(r=>{if(!f)return r('');const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,480/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.6))};i.onerror=()=>r('');i.src=u})}
+/* ---- диалоги внутри страницы ---- */
+function ask(m,o={}){return new Promise(r=>{dres=r;$('#dg-m').textContent=m;const i=$('#dg-i');i.hidden=!o.input;i.type=o.pw?'password':'text';i.value='';$('#dg-c').hidden=!!o.info;$('#m-dlg').classList.add('on');if(o.input)i.focus()})}
+const say=m=>ask(m,{info:true});
+$('#dg-ok').onclick=()=>{$('#m-dlg').classList.remove('on');dres&&dres($('#dg-i').hidden?true:$('#dg-i').value)};
+$('#dg-c').onclick=()=>{$('#m-dlg').classList.remove('on');dres&&dres(null)};
+/* ---- события ---- */
+const open=id=>$(id).classList.add('on'),close=()=>document.querySelectorAll('.mod').forEach(m=>m.classList.remove('on'));
+document.addEventListener('click',async e=>{const t_=e.target;
+ if(t_.id=='m-dlg')return;
+ const lb=t_.closest('[data-l]');if(lb){lang=lb.dataset.l;L.set('lang',lang);applyLang();return}
+ if(t_.matches('[data-close]')||t_.classList.contains('mod')){close();openId=null;return}
+ if(t_.dataset.dc){e.stopPropagation();if(await ask(t('q_delcat'))){cats=cats.filter(c=>c.id!=t_.dataset.dc);if(cur==t_.dataset.dc)cur='all';saveCats()}return}
+ const cb=t_.closest('[data-c]');if(cb){cur=cb.dataset.c;render();return}
+ if(t_.closest('#addcat')){open('#m-cat');return}
+ if(t_.dataset.nf){const n=notes.find(x=>x.id==t_.dataset.nf),a=ads.find(x=>x.id==n.adId);if(a&&!a.foundAt){a.foundAt=Date.now();await save(a)}n.done=true;saveNote(n);return}
+ if(t_.dataset.nd){const n=notes.find(x=>x.id==t_.dataset.nd);n.done=true;saveNote(n);return}
+ if(t_.dataset.nx){delNote(t_.dataset.nx);return}
+ if(t_.dataset.up){const l=await getUsers(),u=l.find(x=>x.id==t_.dataset.up),p=await ask(t('q_newpw')+u.login,{input:true,pw:true});if(p){try{await api('PUT','users/'+u.id,{pw:p});say(t('ok_pw'))}catch(e){}}return}
+ if(t_.dataset.ud){const l=await getUsers();if(l.length<2){say(t('err_last'));return}if(await ask(t('q_deluser'))){await api('DELETE','users/'+t_.dataset.ud);usersR()}return}
+ if(t_.dataset.o){openId=t_.dataset.o;detail();open('#m-det')}
+ if(t_.dataset.f){const a=ads.find(x=>x.id==t_.dataset.f);a.foundAt=a.foundAt?null:Date.now();save(a)}
+ if(t_.dataset.x&&await ask(t('q_delad')))del(t_.dataset.x);
+});
+$('#new').onclick=()=>{$('#n-cat').innerHTML=cats.map(c=>`<option value="${esc(c.id)}">${esc(cname(c))}</option>`).join('');if(cur!='all')$('#n-cat').value=cur;open('#m-new')};
+$('#n-ok').onclick=async()=>{const n=$('#n-name').value.trim();if(!n||!$('#n-who').value.trim()||!$('#n-tel').value.trim()){say(t('err_new'));return}
+ const a={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),cat:$('#n-cat').value,name:n,desc:$('#n-desc').value.trim(),lost:$('#n-date').value,cls:$('#n-cls').value.trim(),who:$('#n-who').value.trim(),phone:$('#n-tel').value.trim(),photo:await shrink($('#n-ph').files[0]),createdAt:Date.now(),foundAt:null,sg:[]};
+ await save(a);['#n-name','#n-desc','#n-date','#n-cls','#n-who','#n-tel','#n-ph'].forEach(s=>$(s).value='');close()};
+$('#s-ok').onclick=async()=>{const a=ads.find(x=>x.id==openId),tx=$('#s-txt').value.trim(),w=$('#s-who').value.trim(),p=$('#s-tel').value.trim();if(!a)return;if(!tx||!w||!p){say(t('err_sd'));return}
+ const ph=await shrink($('#s-ph').files[0]),fnd=$('#s-fnd').checked;
+ a.sg=(a.sg||[]).concat({txt:tx,at:Date.now(),photo:ph,fnd});await save(a);
+ await saveNote({id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),adId:a.id,adName:a.name,txt:tx,who:w,phone:p,photo:ph,fnd,at:Date.now(),done:false});
+ ['#s-txt','#s-ph','#s-who','#s-tel'].forEach(s=>$(s).value='');$('#s-fnd').checked=false;say(t('ok_sent'))};
+$('#login').onclick=()=>{if(admin){admin=false;sessionStorage.removeItem('tk');render()}else open('#m-log')};
+$('#inbox').onclick=()=>{inboxR();open('#m-in')};$('#users').onclick=()=>{usersR();open('#m-us')};
+$('#l-ok').onclick=async()=>{try{const x=await api('POST','login',{login:$('#l-lg').value.trim(),pw:$('#l-pw').value});sessionStorage.setItem('tk',x.token);admin=true;$('#l-pw').value='';close();render();K.forEach(f=>f())}catch(e){say(t('err_login'))}};
+$('#u-add').onclick=async()=>{const l=await getUsers(),n=$('#u-l').value.trim(),p=$('#u-p').value;if(!n||!p){say(t('err_lp'));return}if(l.some(x=>x.login==n)){say(t('err_ue'));return}try{await api('POST','users',{login:n,pw:p});usersR();$('#u-l').value=$('#u-p').value=''}catch(e){say(t('err_ue'))}};
+$('#c-ok').onclick=()=>{const n=$('#c-name').value.trim();if(!n)return;cats=cats.concat({id:'c'+Date.now().toString(36),name:n,ic:$('#c-ic').value||'📦'});$('#c-name').value='';close();saveCats()};
+init();
+</script></body></html>
